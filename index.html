@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>CRM Demo</title>
+
+  <!-- React desde Internet (NO hay que instalar nada) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel para poder escribir JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f1f5f9;
+    }
+    h1 {
+      color: #0f172a;
+    }
+    .card {
+      background: white;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function App() {
+      const [data, setData] = React.useState(() => {
+        const saved = localStorage.getItem("crm-demo");
+        return saved ? JSON.parse(saved) : {
+          cuentas: ["MAPFRE", "Ayvens"],
+          siniestros: [
+            { cuenta: "MAPFRE", importe: 620, coste: 410 },
+            { cuenta: "Ayvens", importe: 110, coste: 45 }
+          ]
+        };
+      });
+
+      React.useEffect(() => {
+        localStorage.setItem("crm-demo", JSON.stringify(data));
+      }, [data]);
+
+      const facturacion = data.siniestros.reduce((s, x) => s + x.importe, 0);
+      const margen = data.siniestros.reduce((s, x) => s + (x.importe - x.coste), 0);
+
+      return (
+        <div>
+          <h1>Demo CRM – prueba-crm-cpa-v1</h1>
+
+          <div className="card">
+            <strong>Cuentas:</strong> {data.cuentas.length}
+          </div>
+
+          <div className="card">
+            <strong>Siniestros:</strong> {data.siniestros.length}
+          </div>
+
+          <div className="card">
+            <strong>Facturación:</strong> {facturacion} €
+          </div>
+
+          <div className="card">
+            <strong>Margen:</strong> {margen} €
+          </div>
+
+          <button onClick={() => {
+            setData({
+              ...data,
+              siniestros: [...data.siniestros, {
+                cuenta: "MAPFRE",
+                importe: 200,
+                coste: 120
+              }]
+            });
+          }}>
+            Añadir siniestro de prueba
+          </button>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
